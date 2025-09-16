@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>netMATE — Advanced DNS & Network Diagnostics</title>
+  <style>
+    :root {
+      --bg: #0f1322;
+      /* page background */
+      --panel: #e6e7ec;
+      /* light card */
+      --panel-dark: #dadddf;
+      /* light card border */
+      --accent: #ff7a2f;
+      /* orange accent */
+      --accent-2: #2bd774;
+      /* success green */
+      --chip: #171b2e;
+      /* pill background */
+      --pill: #1f2440;
+      /* dark pill */
+      --text: #0e1022;
+      /* dark text on light */
+      --muted: #7a8299;
+      /* muted gray */
+      --brand: #ff7a2f;
+      /* header brand */
+      --btn: #232845;
+      /* button dark */
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: #fff
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 28px auto 60px;
+      padding: 0 16px
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: space-between
+    }
+
+    .brand-section {
+      display: flex;
+      flex-direction: column
+    }
+
+    .brand {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--brand)
+    }
+
+    .tag {
+      font-size: 12px;
+      color: #f0f1f6;
+      opacity: .9;
+      margin-top: -6px
+    }
+
+    /* AI Toggle */
+    .ai-toggle {
+      background: #2a3147;
+      border-radius: 12px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      color: #fff;
+      font-weight: 600
+    }
+
+    .ai-toggle:hover {
+      background: #353d66
+    }
+
+    .ai-toggle.active {
+      background: var(--accent);
+      color: #1a1e33
+    }
+
+    /* Chatbot Window */
+    .chatbot-window {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 400px;
+      height: 500px;
+      background: #1a1e33;
+      border-radius: 16px;
+      border: 1px solid #2a3147;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+    }
+
+    .chatbot-header {
+      background: var(--accent);
+      color: #1a1e33;
+      padding: 12px 16px;
+      border-radius: 16px 16px 0 0;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: #1a1e33;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .api-section {
+      padding: 16px;
+      border-bottom: 1px solid #2a3147;
+      background: #232845;
+    }
+
+    .api-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #3a4062;
+      border-radius: 8px;
+      background: #1a1e33;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .api-btn {
+      background: var(--accent);
+      color: #1a1e33;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .status-message {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+
+    .status-success {
+      background: #d4edda;
+      color: #155724
+    }
+
+    .status-error {
+      background: #f8d7da;
+      color: #721c24
+    }
+
+    .status-warning {
+      background: #fff3cd;
+      color: #856404
+    }
+
+    .status-info {
+      background: #d1ecf1;
+      color: #0c5460
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      background: #0f1322;
+    }
+
+    .chat-input-section {
+      padding: 16px;
+      background: #232845;
+      border-top: 1px solid #2a3147;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #3a4062;
+      border-radius: 20px;
+      background: #1a1e33;
+      color: #fff;
+      resize: none;
+      min-height: 20px;
+      max-height: 80px;
+      font-family: inherit;
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #1a1e33;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mic-btn {
+      background: #2a3147;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 50%;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Top controls */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.2fr .9fr auto;
+      gap: 16px;
+      margin-top: 18px
+    }
+
+    .select {
+      background: #1b2038;
+      border-radius: 28px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .select label {
+      padding: 8px 14px;
+      border-radius: 22px;
+      color: #e7ebff;
+      font-weight: 600;
+      background: transparent
+    }
+
+    .iface {
+      margin-left: 6px;
+      display: flex;
+      gap: 8px
+    }
+
+    .iface .pill {
+      background: #f28b39;
+      color: #1a1e33;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 22px;
+      font-weight: 700
+    }
+
+    .iface .mini {
+      background: #2d345c;
+      color: #c8ceef;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 22px
+    }
+
+    .status {
+      background: #1b2038;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px
+    }
+
+    .status .text {
+      color: #d4defa
+    }
+
+    .status .ok {
+      color: var(--accent-2);
+      font-weight: 700
+    }
+
+    .btn-reset {
+      background: var(--accent);
+      border: none;
+      color: #1a1e33;
+      font-weight: 800;
+      border-radius: 22px;
+      padding: 12px 18px;
+      cursor: pointer
+    }
+
+    /* Card */
+    .card {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--panel-dark);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 18px
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px
+    }
+
+    /* Profile rows */
+    .row {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 0
+    }
+
+    .row+.row {
+      border-top: 1px dashed #cfd3da
+    }
+
+    .row .label {
+      font-weight: 800;
+      color: #2a2f46
+    }
+
+    .row .providers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px
+    }
+
+    .dns-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 26px;
+      background: var(--pill);
+      color: #e9edff;
+      border: 2px solid #2b3156;
+      cursor: pointer;
+      min-width: 170px
+    }
+
+    .dns-btn .logo {
+      border-radius: 50%;
+      background: #8088aa;
+      display: inline-block;
+      flex-shrink: 0;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .dns-btn .logo[data-logo="cloudflare"] {
+      width: 24px;
+      height: 24px;
+    }
+
+    .dns-btn .logo[data-logo="google"] {
+      width: 22px;
+      height: 22px;
+    }
+
+    .dns-btn .logo[data-logo="opendns"] {
+      width: 26px;
+      height: 26px;
+    }
+
+    .dns-btn .logo[data-logo="quad9"] {
+      width: 20px;
+      height: 20px;
+    }
+
+    .dns-btn .logo[data-logo="adguard"] {
+      width: 25px;
+      height: 25px;
+    }
+
+    .dns-btn .logo[data-logo="controld"] {
+      width: 23px;
+      height: 23px;
+    }
+
+    .dns-btn .name {
+      font-weight: 800
+    }
+
+    .dns-btn .ip {
+      opacity: .9;
+      margin-left: 6px
+    }
+
+    /* Diagnostics */
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px
+    }
+
+    .box {
+      background: #f4f6fb;
+      border: 1px solid #dfe3ec;
+      border-radius: 12px;
+      padding: 16px
+    }
+
+    .box h4 {
+      margin: 0 0 10px;
+      color: #2a2f46
+    }
+
+    .btn {
+      background: #2e355c;
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .input {
+      background: #e9edff;
+      border: 1px solid #c7ccea;
+      color: #10142a;
+      border-radius: 18px;
+      padding: 10px 14px;
+      min-width: 220px
+    }
+
+    /* Footer status */
+    .toast {
+      margin-top: 16px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700
+    }
+
+    .success {
+      background: #dff6e7;
+      color: #0a7b3e;
+      border: 1px solid #b8ebcf
+    }
+
+    .error {
+      background: #fde2e2;
+      color: #a11a1a;
+      border: 1px solid #f6bcbc
+    }
+
+    .info {
+      background: #fff5d6;
+      color: #8a6d00;
+      border: 1px solid #ffe3a6
+    }
+
+    /* Chat message styles */
+    .message {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      word-wrap: break-word;
+      max-width: 85%;
+    }
+
+    .message.user {
+      background: #ff6600;
+      color: white;
+      margin-left: auto;
+      margin-right: 0;
+      text-align: right;
+    }
+
+    .message.assistant {
+      background: #2c2f48;
+      color: #fff;
+      margin-right: auto;
+      margin-left: 0;
+    }
+
+    .message.system {
+      background: #fff3e0;
+      color: #ef6c00;
+      margin: 8px auto;
+      text-align: center;
+      font-style: italic;
+      max-width: 70%;
+    }
+
+    .message.error {
+      background: #ffebee;
+      color: #c62828;
+      margin: 8px auto;
+      max-width: 70%;
+    }
+
+    @media (max-width:760px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start
+      }
+
+      .topbar {
+        grid-template-columns: 1fr
+      }
+
+      .row {
+        grid-template-columns: 1fr
+      }
+
+      .grid2 {
+        grid-template-columns: 1fr
+      }
+
+      .dns-btn {
+        width: 100%
+      }
+
+      .chatbot-window {
+        width: 95%;
+        height: 90%;
+        top: 5%;
+        right: 2.5%;
+        left: 2.5%
+      }
+    }
+  </style>
+</head>
+
+
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand-section">
+        <div class="brand">netMATE</div>
+        <div class="tag">Advanced DNS Manager & Network Diagnostics Tool</div>
+      </div>
+      <button class="ai-toggle" id="chatbot-icon">🤖 AI Assistant</button>
+    </div>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window" id="chatbot-window">
+      <div class="chatbot-header">
+        <span>🤖 AI Assistant</span>
+        <button class="close-btn" onclick="toggleChatbot()">&times;</button>
+      </div>
+
+      <div class="api-section">
+        <input type="password" id="api-key-input" class="api-input" placeholder="Enter your Gemini API key..." />
+        <button class="api-btn" onclick="saveApiKey()">Save & Test API Key</button>
+        <div id="status-message" class="status-message"></div>
+      </div>
+
+      <div id="chat-messages" class="chat-messages">
+        <div class="message system">
+          Welcome! I'm your NetMate AI Assistant. I can help you with DNS configuration, network troubleshooting, and
+          technical questions.
+          <br><br>
+          <strong>Please enter your Gemini API key above to start chatting!</strong>
+        </div>
+      </div>
+
+      <div class="chat-input-section">
+        <div class="chat-input-row">
+          <textarea id="chat-input" class="chat-input"
+            placeholder="Ask me anything about networking, DNS, or NetMate..." disabled rows="1"></textarea>
+          <button class="mic-btn" onclick="startVoice()" title="Voice input">🎙️</button>
+          <button class="send-btn" onclick="sendMessage()" disabled>Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Controls -->
+    <div class="topbar">
+      <div class="select">
+        <label>Select Network Interface</label>
+        <div class="iface">
+          <button id="ifaceBtn" class="pill">Wifi</button>
+          <button id="ifaceRefresh" class="mini" title="Refresh Interfaces">⟳</button>
+        </div>
+      </div>
+      <div class="status">
+        <div class="text">Current Status</div>
+        <div id="currentStatus" class="ok">connected to —</div>
+      </div>
+      <button id="resetDhcpTop" class="btn-reset">Reset</button>
+    </div>
+
+    <!-- DNS Profile Manager -->
+    <div class="card">
+      <h3>⚡ DNS Profile manager <span style="margin-left:auto"></span><button id="resetDhcp" class="btn-reset">Reset To
+          Automatic DNS</button></h3>
+
+      <!-- GAMING -->
+      <div class="row">
+        <div class="label">GAMING</div>
+        <div class="providers">
+          <button class="dns-btn" data-profile="gaming" data-name="Cloudflare">
+            <span class="logo" data-logo="cloudflare"></span>
+            <span class="name">Cloudflare</span><span class="ip">1.1.1.1</span>
+          </button>
+          <button class="dns-btn" data-profile="gaming" data-name="Google Public DNS">
+            <span class="logo" data-logo="google"></span>
+            <span class="name">Google</span><span class="ip">8.8.8.8</span>
+          </button>
+          <button class="dns-btn" data-profile="gaming" data-name="OpenDNS">
+            <span class="logo" data-logo="opendns"></span>
+            <span class="name">OpenDNS</span><span class="ip">208.67.222.222</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MOVIES -->
+      <div class="row">
+        <div class="label">MOVIES</div>
+        <div class="providers">
+          <button class="dns-btn" data-profile="movies" data-name="Cloudflare">
+            <span class="logo" data-logo="cloudflare"></span>
+            <span class="name">Cloudflare</span><span class="ip">1.1.1.1</span>
+          </button>
+          <button class="dns-btn" data-profile="movies" data-name="Google Public DNS">
+            <span class="logo" data-logo="google"></span>
+            <span class="name">Google</span><span class="ip">8.8.8.8</span>
+          </button>
+          <button class="dns-btn" data-profile="movies" data-name="Quad9">
+            <span class="logo" data-logo="quad9"></span>
+            <span class="name">Quad9</span><span class="ip">9.9.9.9</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PRIVATE -->
+      <div class="row">
+        <div class="label">PRIVATE</div>
+        <div class="providers">
+          <button class="dns-btn" data-profile="private" data-name="Cloudflare">
+            <span class="logo" data-logo="cloudflare"></span>
+            <span class="name">Cloudflare</span><span class="ip">1.1.1.1</span>
+          </button>
+          <button class="dns-btn" data-profile="private" data-name="Quad9">
+            <span class="logo" data-logo="quad9"></span>
+            <span class="name">Quad9</span><span class="ip">9.9.9.9</span>
+          </button>
+          <button class="dns-btn" data-profile="private" data-name="AdGuard">
+            <span class="logo" data-logo="adguard"></span>
+            <span class="name">AdGuard</span><span class="ip">94.140.14.14</span>
+          </button>
+          <button class="dns-btn" data-profile="private" data-name="ControlD">
+            <span class="logo" data-logo="controld"></span>
+            <span class="name">ControlD</span><span class="ip">76.76.2.2</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- DOWNLOAD -->
+      <div class="row">
+        <div class="label">DOWNLOAD</div>
+        <div class="providers">
+          <button class="dns-btn" data-profile="downloading" data-name="Cloudflare">
+            <span class="logo" data-logo="cloudflare"></span>
+            <span class="name">Cloudflare</span><span class="ip">1.1.1.1</span>
+          </button>
+          <button class="dns-btn" data-profile="downloading" data-name="Google Public DNS">
+            <span class="logo" data-logo="google"></span>
+            <span class="name">Google</span><span class="ip">8.8.8.8</span>
+          </button>
+          <button class="dns-btn" data-profile="downloading" data-name="OpenDNS">
+            <span class="logo" data-logo="opendns"></span>
+            <span class="name">OpenDNS</span><span class="ip">208.67.222.222</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Network Diagnostics -->
+    <div class="card" style="margin-top:22px">
+      <h3>🔎 Network Diagnostics</h3>
+      <div class="grid2">
+        <div class="box">
+          <h4>Speed Test</h4>
+          <button id="runSpeed" class="btn">Run Speed Test</button>
+          <div id="speedOut" class="toast info" style="display:none"></div>
+        </div>
+        <div class="box">
+          <h4>Ping Test</h4>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <input id="pingHost" class="input" placeholder="Host / IP Address" />
+            <button id="runPing" class="btn">Run</button>
+          </div>
+          <div id="pingOut" class="toast info" style="display:none"></div>
+        </div>
+        <div class="box" style="grid-column: span 2; text-align:center;">
+          <h4>Full Diagnostics</h4>
+          <button id="runFullDiagnostics" type="button" class="btn">Run Full Diagnostics</button>
+          <div id="diagOut" class="toast info" style="display:none"></div>
+
+          <!-- AI Explanation Output -->
+          <div id="diagAI"
+            style="margin-top:10px; text-align:left; padding:10px; border-radius:8px; background:#2c2f48; color:#fff; font-size:14px; display:none;">
+            <strong>AI Analysis:</strong>
+            <div id="diagAIText" style="margin-top:5px; white-space:pre-wrap;"></div>
+          </div>
+          <div id="diagnosticsOut" style="display: none;"></div>
+          <div id="aiAnalysis"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    const LOGO_CONFIG = {
+      cloudflare: { url: 'assets/cloudflare-icon.svg', width: '24px', height: '24px' },
+      google: { url: 'assets/google-icon.svg', width: '22px', height: '22px' },
+      opendns: { url: 'assets/opendns-icon.svg', width: '40px', height: '30px' },
+      quad9: { url: 'assets/quad9-icon.svg', width: '40px', height: '30px' },
+      adguard: { url: 'assets/adguard-icon.svg', width: '40px', height: '30px' },
+      controld: { url: 'assets/large.png', width: '23px', height: '23px' }
+    };
+
+    // Apply logo images when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.logo').forEach(el => {
+        const logoKey = el.getAttribute('data-logo');
+        const config = LOGO_CONFIG[logoKey];
+
+        if (config && config.url) {
+          el.style.backgroundImage = `url("${config.url}")`;
+          el.style.backgroundColor = 'transparent';
+          if (config.width) el.style.width = config.width;
+          if (config.height) el.style.height = config.height;
+        }
+      });
+
+      // Load saved API key
+      loadSavedApiKey();
+    });
+
+    // Global variables
+    let API_KEY = localStorage.getItem("gemini_api_key") || "";
+    let currentInterface = '';
+    let retryCount = 0;
+    const MAX_RETRIES = 3;
+
+    // Element references
+    const chatbotIcon = document.getElementById('chatbot-icon');
+    const chatbotWindow = document.getElementById('chatbot-window');
+    const chatMessages = document.getElementById('chat-messages');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.querySelector('.send-btn');
+    const statusEl = document.getElementById('currentStatus');
+
+    // Utility functions
+    const toast = (el, text, cls = 'info') => {
+      el.textContent = text;
+      el.className = `toast ${cls}`;
+      el.style.display = 'block';
+    };
+
+    function showStatus(message, type, duration = 5000) {
+      const statusElement = document.getElementById('status-message');
+      statusElement.className = `status-message status-${type}`;
+      statusElement.textContent = message;
+      statusElement.style.display = 'block';
+
+      if (duration > 0) {
+        setTimeout(() => {
+          statusElement.style.display = 'none';
+        }, duration);
+      }
+    }
+
+    // Chatbot functions
+    function toggleChatbot() {
+      const isVisible = chatbotWindow.style.display === 'flex';
+      chatbotWindow.style.display = isVisible ? 'none' : 'flex';
+      chatbotIcon.classList.toggle('active', !isVisible);
+    }
+
+    chatbotIcon.onclick = toggleChatbot;
+
+    function loadSavedApiKey() {
+      const apiKeyInput = document.getElementById("api-key-input");
+      if (apiKeyInput && API_KEY) {
+        apiKeyInput.value = API_KEY;
+        showStatus("API key loaded from storage", "info", 3000);
+        enableChat();
+      }
+    }
+
+    async function saveApiKey() {
+      const apiKeyInput = document.getElementById("api-key-input");
+      const apiKey = apiKeyInput?.value?.trim();
+
+      if (!apiKey) {
+        showStatus("Please enter an API key", "error");
+        return;
+      }
+
+      // Check if backend is running first
+      const isBackendRunning = await checkBackendHealth();
+      if (!isBackendRunning) {
+        showStatus("Backend server not running", "error");
+        return;
+      }
+
+      API_KEY = apiKey;
+      localStorage.setItem("gemini_api_key", API_KEY);
+
+      showStatus("Testing API key...", "info", 0);
+
+      // Test with a simple query
+      const testResult = await sendQueryToBackend("Hello", true);
+
+      if (testResult) {
+        showStatus("✅ API key validated successfully!", "success");
+        enableChat();
+        appendMessage("system", "API key saved and validated! You can now start chatting.");
+      } else {
+        showStatus("❌ API key validation failed", "error");
+        disableChat();
+      }
+    }
+
+    function enableChat() {
+      if (chatInput) chatInput.disabled = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (chatInput) chatInput.placeholder = "type/speak about your query";
+    }
+
+    function disableChat() {
+      if (chatInput) chatInput.disabled = true;
+      if (sendBtn) sendBtn.disabled = true;
+      if (chatInput) chatInput.placeholder = "Please enter and validate your API key first...";
+    }
+
+    // Enhanced message handling with better error detection
+    function appendMessage(sender, text, isError = false) {
+      if (!chatMessages) return;
+
+      const messageDiv = document.createElement("div");
+      let className = "message ";
+
+      if (isError) {
+        className += "error";
+      } else if (sender === "You") {
+        className += "user";
+      } else if (sender === "system" || sender === "System") {
+        className += "system";
+      } else {
+        className += "assistant";
+      }
+
+      messageDiv.className = className;
+      messageDiv.innerHTML = text;
+
+      chatMessages.appendChild(messageDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+
+    async function sendQueryToBackend(text, isTest = false) {
+      if (!API_KEY) {
+        appendMessage("system", "❌ Please save your API key first", true);
+        return false;
+      }
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/assistant/query", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            query: text,
+            api_key: API_KEY
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.status === "success") {
+          if (!isTest) {
+            appendMessage("AI", data.answer);
+          }
+          return true;
+        } else {
+          const error = data.error || "Unknown error occurred";
+          appendMessage("system", `❌ Error: ${error}`, true);
+          return false;
+        }
+      } catch (error) {
+        console.error("API call failed:", error);
+        appendMessage("system", "❌ Failed to connect to AI service. Please check if the backend is running.", true);
+        return false;
+      }
+    }
+
+    async function directApiCall(text, isTest = false, attempt = 1) {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/assistant/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: text, api_key: API_KEY }),
+          timeout: 60000 // 60 second timeout
+        });
+
+        const data = await response.json();
+        return handleApiResponse({ success: response.ok, data }, text, isTest);
+
+      } catch (error) {
+        if (attempt < MAX_RETRIES && (error.message.includes('503') || error.message.includes('timeout') || error.message.includes('Service Unavailable'))) {
+          console.log(`Attempt ${attempt} failed, retrying in ${attempt * 2} seconds...`);
+          appendMessage("system", `⏳ Service temporarily unavailable. Retrying in ${attempt * 2} seconds... (Attempt ${attempt}/${MAX_RETRIES})`);
+
+          await new Promise(resolve => setTimeout(resolve, attempt * 2000));
+          return directApiCall(text, isTest, attempt + 1);
+        }
+
+        throw error;
+      }
+    }
+
+    function handleApiResponse(result, originalText, isTest) {
+      if (result.success && result.data && result.data.status === 'success') {
+        if (!isTest) {
+          appendMessage("AI", result.data.answer);
+        }
+        return true;
+      } else {
+        const error = result.data?.error || result.error || "Unknown error";
+        appendMessage("system", `❌ Error: ${error}`, true);
+        return false;
+      }
+    }
+
+    // Enhanced send message function
+    async function sendMessage() {
+      if (!chatInput || !chatInput.value.trim()) return;
+
+      const text = chatInput.value.trim();
+
+      if (text.length > 4000) {
+        appendMessage("system", "❌ Message too long. Please keep it under 4000 characters.", true);
+        return;
+      }
+
+      appendMessage("You", text);
+      chatInput.value = "";
+
+      // Show typing indicator
+      appendMessage("AI", "💭 Thinking...");
+
+      const success = await sendQueryToBackend(text);
+
+      // Remove typing indicator
+      const messages = chatMessages.children;
+      const lastMessage = messages[messages.length - 1];
+      if (lastMessage && lastMessage.textContent === "💭 Thinking...") {
+        chatMessages.removeChild(lastMessage);
+      }
+
+      if (!success) {
+        appendMessage("system", "💡 Tip: Try rephrasing your question or check Google's service status if the issue persists.", true);
+      }
+    }
+
+    // Enhanced voice input
+    function startVoice() {
+      if (!('webkitSpeechRecognition' in window)) {
+        appendMessage("system", "🎤 Voice recognition not supported in this browser", true);
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      const micButton = event.target;
+      const originalText = micButton.textContent;
+      micButton.textContent = "🔴";
+      micButton.style.color = "red";
+
+      recognition.start();
+
+      recognition.onresult = function (event) {
+        const text = event.results[0][0].transcript;
+        if (chatInput) {
+          chatInput.value = text;
+          appendMessage("system", `🎤 Heard: "${text}"`);
+        }
+      };
+
+      recognition.onend = function () {
+        micButton.textContent = originalText;
+        micButton.style.color = "";
+      };
+
+      recognition.onerror = function (event) {
+        console.error("Speech recognition error:", event.error);
+        appendMessage("system", `🎤 Voice error: ${event.error}`, true);
+        micButton.textContent = originalText;
+        micButton.style.color = "";
+      };
+    }
+
+    // Add Enter key support
+    if (chatInput) {
+      chatInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    }
+
+
+
+    // DNS Management (existing functionality)
+    async function refreshInterfaces() {
+      try {
+        const res = await window.electronAPI?.getInterfaces();
+        if (res?.success) {
+          const list = res.data.interfaces || [];
+          currentInterface = list[0] || 'Wi-Fi';
+          document.getElementById('ifaceBtn').textContent = currentInterface;
+        }
+      } catch (error) {
+        console.error('Failed to refresh interfaces:', error);
+      }
+    }
+
+    async function switchDNS(profile, name) {
+      if (!currentInterface) await refreshInterfaces();
+
+      try {
+        const result = await window.electronAPI?.switchDns(currentInterface, profile, name);
+        if (result?.success) {
+          statusEl.textContent = `connected to ${result.data.dns_server.name} ${result.data.dns_server.primary}`;
+          statusEl.classList.add('ok');
+        } else {
+          statusEl.textContent = `error: ${result?.error || 'Unknown error'}`;
+          statusEl.classList.remove('ok');
+        }
+      } catch (error) {
+        statusEl.textContent = `error: ${error.message}`;
+        statusEl.classList.remove('ok');
+      }
+    }
+
+    // Wire DNS buttons
+    document.querySelectorAll('.dns-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const profile = btn.getAttribute('data-profile');
+        const name = btn.getAttribute('data-name');
+        switchDNS(profile, name);
+      });
+    });
+
+    async function resetDhcp() {
+      if (!currentInterface) await refreshInterfaces();
+
+      try {
+        const res = await window.electronAPI?.resetDns(currentInterface);
+        if (res?.success) {
+          statusEl.textContent = 'automatic DNS (DHCP)';
+          statusEl.classList.add('ok');
+        } else {
+          statusEl.textContent = `reset error: ${res?.error || 'Unknown error'}`;
+          statusEl.classList.remove('ok');
+        }
+      } catch (error) {
+        statusEl.textContent = `reset error: ${error.message}`;
+        statusEl.classList.remove('ok');
+      }
+    }
+
+    // Wire reset buttons
+    document.getElementById('resetDhcp')?.addEventListener('click', resetDhcp);
+    document.getElementById('resetDhcpTop')?.addEventListener('click', resetDhcp);
+    document.getElementById('ifaceRefresh')?.addEventListener('click', refreshInterfaces);
+
+    // Diagnostics
+    document.getElementById('runPing')?.addEventListener('click', async () => {
+      const host = (document.getElementById('pingHost')?.value || '').trim();
+      if (!host) {
+        toast(document.getElementById('pingOut'), 'Please enter a host or IP address', 'error');
+        return;
+      }
+
+      try {
+        const res = await window.electronAPI?.pingHost(host);
+        const out = document.getElementById('pingOut');
+        if (res?.success && res.data.status === 'success') {
+          toast(out, `Ping ${res.data.host}: ${res.data.latency_ms} ms`, 'success');
+        } else {
+          toast(out, res?.data?.message || res?.error || 'Ping failed', 'error');
+        }
+      } catch (error) {
+        toast(document.getElementById('pingOut'), `Ping error: ${error.message}`, 'error');
+      }
+    });
+
+    document.getElementById('runSpeed')?.addEventListener('click', async () => {
+      const out = document.getElementById('speedOut');
+      toast(out, 'Running speed test...', 'info');
+
+      try {
+        const res = await window.electronAPI?.runSpeedtest();
+        if (res?.success && res.data.status === 'success') {
+          toast(out, `Ping: ${res.data.ping_ms} ms | Down: ${res.data.download_mbps} Mbps | Up: ${res.data.upload_mbps} Mbps`, 'success');
+        } else {
+          toast(out, res?.error || 'Speedtest failed', 'error');
+        }
+      } catch (error) {
+        toast(out, `Speedtest error: ${error.message}`, 'error');
+      }
+    });
+
+    // Initialize on load
+    refreshInterfaces();
+
+    console.log("🤖 NetMate with Enhanced AI Chatbot loaded successfully!");
+
+
+
+    // CORRECTED Frontend Integration for Comprehensive Diagnostics
+    // Replace the existing diagnostics JavaScript in your HTML file
+
+    // Global variables for diagnostics
+    let diagnosticsRunning = false;
+    let diagnosticsResults = null;
+
+    // FIXED: Comprehensive diagnostics function - now calls correct endpoint on correct port
+    async function runComprehensiveDiagnostics() {
+      if (diagnosticsRunning) {
+        alert("Diagnostics already running. Please wait...");
+        return;
+      }
+
+      const diagnosticsBtn = document.getElementById('runFullDiagnostics');
+      const diagnosticsOutput = document.getElementById('diagnosticsOut');
+      const aiAnalysisDiv = document.getElementById('aiAnalysis');
+
+      // Check if API key is available for AI analysis
+      const apiKey = localStorage.getItem("gemini_api_key") || "";
+      const includeAI = !!apiKey;
+
+      if (!includeAI) {
+        // Show warning about missing API key
+        if (aiAnalysisDiv) {
+          aiAnalysisDiv.innerHTML = `
+                <div style="background: #fff3cd; color: #856404; padding: 12px; border-radius: 8px; margin: 10px 0;">
+                    <strong>⚠️ API Key Required for AI Analysis</strong><br>
+                    Please add your Gemini API key in the chatbot to get AI-powered analysis.
+                    <br><br>
+                    <em>Diagnostics will still run and show technical results.</em>
+                </div>
+            `;
+        }
+      }
+
+      try {
+        diagnosticsRunning = true;
+
+        // Update UI
+        if (diagnosticsBtn) {
+          diagnosticsBtn.disabled = true;
+          diagnosticsBtn.textContent = "Running Diagnostics...";
+        }
+
+        // Show progress
+        showDiagnosticsProgress();
+
+        // FIXED: Call correct endpoint on correct port (8001, not 8000)
+        const requestBody = {
+          api_key: apiKey || null,
+          include_ai_analysis: includeAI
+        };
+
+        console.log("🔍 Calling diagnostics backend:", "http://127.0.0.1:8001/diagnostics/comprehensive");
+
+        const response = await fetch("http://127.0.0.1:8000/proxy/diagnostics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        diagnosticsResults = data;
+
+        // Display results
+        displayDiagnosticsResults(data);
+
+      } catch (error) {
+        console.error("Diagnostics error:", error);
+
+        let errorMessage = `Diagnostics failed: ${error.message}`;
+        let troubleshooting = "";
+
+        if (error.message.includes("NetworkError") || error.message.includes("Failed to fetch")) {
+          troubleshooting = `
+                <br><br><strong>🔧 Troubleshooting:</strong>
+                <br>1. Make sure diagnostics backend is running: <code>python netmate_diagnostics.py</code>
+                <br>2. Backend should be running on: <a href="http://127.0.0.1:8001" target="_blank">http://127.0.0.1:8001</a>
+                <br>3. Try running: <code>start_netmate.bat</code> to start both services
+            `;
+        } else if (error.message.includes("8001")) {
+          troubleshooting = `
+                <br><br><strong>🔧 Solution:</strong> Start the diagnostics backend:
+                <br><code>python netmate_diagnostics.py</code>
+            `;
+        }
+
+        if (diagnosticsOutput) {
+          diagnosticsOutput.innerHTML = `
+                <div class="toast error">
+                    ❌ ${errorMessage}${troubleshooting}
+                </div>
+            `;
+          diagnosticsOutput.style.display = 'block';
+        }
+      } finally {
+        diagnosticsRunning = false;
+
+        // Reset UI
+        if (diagnosticsBtn) {
+          diagnosticsBtn.disabled = false;
+          diagnosticsBtn.textContent = "Run Full Diagnostics";
+        }
+
+        hideProgress();
+      }
+    }
+
+    function showDiagnosticsProgress() {
+      const diagnosticsOutput = document.getElementById('diagnosticsOut');
+      if (!diagnosticsOutput) return;
+
+      diagnosticsOutput.innerHTML = `
+        <div class="toast info">
+            <strong>🔍 Running Comprehensive Network Diagnostics...</strong>
+            <div style="margin-top: 15px; line-height: 2;">
+                <div class="progress-item">🌐 Internet Connectivity Test</div>
+                <div class="progress-item">📡 DNS Resolution Test (4 domains)</div>
+                <div class="progress-item">🏓 Ping Test (Google, Cloudflare, Quad9, OpenDNS)</div>
+                <div class="progress-item">⚡ Internet Speed Test</div>
+                <div class="progress-item">🔍 Network Information Gathering</div>
+                ${localStorage.getItem("gemini_api_key") ? '<div class="progress-item">🤖 AI Analysis & Recommendations</div>' : ''}
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; font-size: 12px;">
+                ⏱️ This comprehensive test may take 30-90 seconds to complete...
+                <br>📊 Testing 5 major network components + AI analysis
+            </div>
+        </div>
+    `;
+      diagnosticsOutput.style.display = 'block';
+    }
+
+    function displayDiagnosticsResults(data) {
+      const diagnosticsOutput = document.getElementById('diagnosticsOut');
+      const aiAnalysisDiv = document.getElementById('aiAnalysis');
+
+      if (!diagnosticsOutput) return;
+
+      if (data.status === "error") {
+        if (data.code === "API_KEY_REQUIRED") {
+          diagnosticsOutput.innerHTML = `
+                <div class="toast error">
+                    <strong>🔑 API Key Required</strong><br>
+                    ${data.message}
+                    <br><br>
+                    <button onclick="toggleChatbot()" class="btn" style="margin-top: 10px; background: #ff7a2f; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">
+                        Add API Key in Chatbot
+                    </button>
+                </div>
+            `;
+        } else {
+          diagnosticsOutput.innerHTML = `
+                <div class="toast error">
+                    ❌ <strong>Diagnostic Error:</strong><br>
+                    ${data.message}
+                </div>
+            `;
+        }
+        return;
+      }
+
+      const results = data.results;
+      const summary = results.summary;
+
+      // Build results HTML with better styling
+      let html = `
+        <div class="toast ${getStatusClass(data.overall_status)}" style="margin-bottom: 15px;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <span style="font-size: 24px;">${getOverallIcon(data.overall_status)}</span>
+                <div>
+                    <div style="font-weight: bold; font-size: 16px;">Network Diagnostic Results</div>
+                    <div style="font-size: 14px; opacity: 0.9;">${data.message}</div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                <div style="text-align: center;">
+                    <div style="font-weight: bold; color: #28a745;">✅ ${summary.passed}</div>
+                    <div style="font-size: 12px;">Passed</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-weight: bold; color: #ffc107;">⚠️ ${summary.warnings}</div>
+                    <div style="font-size: 12px;">Warnings</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-weight: bold; color: #dc3545;">❌ ${summary.failed}</div>
+                    <div style="font-size: 12px;">Failed</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+      // Add detailed test results in a grid
+      html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; margin-top: 15px;">';
+
+      for (const [testName, testResult] of Object.entries(results.tests)) {
+        const statusIcon = getStatusIcon(testResult.status);
+        const testTitle = formatTestName(testName);
+        const statusColor = getStatusColor(testResult.status);
+
+        html += `
+            <div style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: #fafafa;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                    <span style="font-size: 18px;">${statusIcon}</span>
+                    <div>
+                        <div style="font-weight: bold; color: ${statusColor};">${testTitle}</div>
+                        <div style="font-size: 12px; color: #666;">Status: ${testResult.status}</div>
+                    </div>
+                </div>
+                <div style="font-size: 14px; color: #333; margin-bottom: 8px;">
+                    ${testResult.message}
+                </div>
+                ${testResult.error_code ? `
+                    <div style="font-size: 12px; color: #d73027; background: #ffebee; padding: 5px 8px; border-radius: 4px;">
+                        <strong>Error:</strong> ${testResult.error_code}
+                    </div>
+                ` : ''}
+                ${getTestDetails(testName, testResult)}
+            </div>
+        `;
+      }
+
+      html += '</div>';
+
+      // Display main results
+      diagnosticsOutput.innerHTML = html;
+      diagnosticsOutput.style.display = 'block';
+
+      // Display AI analysis if available
+      if (results.ai_analysis && aiAnalysisDiv) {
+        if (results.ai_analysis.status === "success") {
+          aiAnalysisDiv.innerHTML = `
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <span style="font-size: 24px;">🤖</span>
+                        <h3 style="margin: 0; color: white;">AI Analysis & Recommendations</h3>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                        <div style="white-space: pre-wrap; line-height: 1.6; font-size: 14px;">
+                            ${results.ai_analysis.analysis}
+                        </div>
+                    </div>
+                    <div style="font-size: 12px; opacity: 0.8; text-align: right;">
+                        Analysis generated at ${new Date(results.ai_analysis.timestamp * 1000).toLocaleString()}
+                    </div>
+                </div>
+            `;
+        } else {
+          aiAnalysisDiv.innerHTML = `
+                <div class="toast error">
+                    ❌ AI Analysis failed: ${results.ai_analysis.error}
+                </div>
+            `;
+        }
+      }
+    }
+
+    function getOverallIcon(status) {
+      switch (status) {
+        case "EXCELLENT": return "🎉";
+        case "GOOD": return "✅";
+        case "ISSUES": return "⚠️";
+        case "CRITICAL": return "🚨";
+        default: return "❓";
+      }
+    }
+
+    function getStatusClass(status) {
+      switch (status) {
+        case "EXCELLENT": return "success";
+        case "GOOD": return "success";
+        case "ISSUES": return "info";
+        case "CRITICAL": return "error";
+        default: return "info";
+      }
+    }
+
+    function getStatusIcon(status) {
+      switch (status) {
+        case "PASS": return "✅";
+        case "WARNING": return "⚠️";
+        case "FAIL": return "❌";
+        default: return "❓";
+      }
+    }
+
+    function getStatusColor(status) {
+      switch (status) {
+        case "PASS": return "#28a745";
+        case "WARNING": return "#ffc107";
+        case "FAIL": return "#dc3545";
+        default: return "#6c757d";
+      }
+    }
+
+    function formatTestName(testName) {
+      const nameMap = {
+        'internet_connectivity': 'Internet Connectivity',
+        'dns_resolution': 'DNS Resolution',
+        'ping_connectivity': 'Ping Connectivity',
+        'speed_test': 'Speed Test',
+        'network_info': 'Network Information'
+      };
+      return nameMap[testName] || testName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    function getTestDetails(testName, testResult) {
+      if (testResult.status === "PASS" && testResult.details) {
+        const details = testResult.details;
+
+        switch (testName) {
+          case 'speed_test':
+            return `
+                    <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                        <div>📥 Download: ${details.download_mbps} Mbps (${details.assessment.download})</div>
+                        <div>📤 Upload: ${details.upload_mbps} Mbps (${details.assessment.upload})</div>
+                        <div>🏓 Ping: ${details.ping_ms} ms (${details.assessment.ping})</div>
+                        <div>🌐 Server: ${details.server.name}, ${details.server.country}</div>
+                    </div>
+                `;
+          case 'internet_connectivity':
+            return `
+                    <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                        <div>⏱️ Response Time: ${details.response_time_ms} ms</div>
+                        <div>📊 Status Code: ${details.status_code}</div>
+                    </div>
+                `;
+          case 'network_info':
+            return `
+                    <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                        <div>🏠 Local IP: ${details.local_ip}</div>
+                        <div>💻 Hostname: ${details.hostname}</div>
+                        <div>🚪 Gateway: ${details.default_gateway || 'Not detected'}</div>
+                        <div>🖥️ Platform: ${details.platform}</div>
+                    </div>
+                `;
+          default:
+            return '';
+        }
+      }
+      return '';
+    }
+
+    function hideProgress() {
+      // Remove any progress indicators  
+      const progressElements = document.querySelectorAll('.progress-item');
+      progressElements.forEach(el => {
+        if (el && el.style) {
+          el.style.opacity = '0.5';
+          el.style.textDecoration = 'line-through';
+        }
+      });
+    }
+
+    // FIXED: Wire the button correctly
+    document.addEventListener('DOMContentLoaded', () => {
+      const diagnosticsBtn = document.getElementById('runFullDiagnostics');
+      diagnosticsBtn?.addEventListener('click', runComprehensiveDiagnostics);
+    });
+
+    console.log("✅ CORRECTED Comprehensive diagnostics frontend integration loaded!");
+    console.log("📡 Will call: http://127.0.0.1:8001/diagnostics/comprehensive");
+
+
+  </script>
+
+  <!-- ADD THIS SCRIPT SECTION BEFORE THE CLOSING </body> TAG IN YOUR index.html -->
+
+  <script>
+    (function () {
+      console.log('NetMate Diagnostics module init');  // local scope
+      let diagnosticsRunning = false;  // no collisions
+
+      // use diagnosticsRunning inside this closure only
+      async function runComprehensiveDiagnostics() {
+        if (diagnosticsRunning) { alert('Diagnostics already running'); return; }
+        diagnosticsRunning = true;
+        try {
+          console.log("🔧 Loading NetMate Diagnostics Integration...");
+
+          // Global variables for diagnostics
+          let diagnosticsRunning = false;
+
+          // Wait for DOM to be ready
+          document.addEventListener('DOMContentLoaded', function () {
+            console.log("📋 DOM loaded, setting up diagnostics...");
+
+            // Find the diagnostics button
+            const diagnosticsBtn = document.getElementById('runFullDiagnostics');
+            if (!diagnosticsBtn) {
+              console.error("❌ Button with id 'runFullDiagnostics' not found!");
+              return;
+            }
+
+            // Add click handler
+            diagnosticsBtn.addEventListener('click', function () {
+              console.log("🖱️ Diagnostics button clicked!");
+              runComprehensiveDiagnostics();
+            });
+
+            console.log("✅ Diagnostics button wired successfully!");
+          });
+
+          // Main diagnostics function
+          async function runComprehensiveDiagnostics() {
+            console.log("🚀 Starting comprehensive diagnostics...");
+
+            if (diagnosticsRunning) {
+              alert("Diagnostics already running. Please wait...");
+              return;
+            }
+
+            const diagnosticsBtn = document.getElementById('runFullDiagnostics');
+            const diagnosticsOutput = document.getElementById('diagnosticsOut');
+            const aiAnalysisDiv = document.getElementById('aiAnalysis');
+
+            // Get API key for AI analysis
+            const apiKey = localStorage.getItem("gemini_api_key") || "";
+            const includeAI = !!apiKey;
+
+            try {
+              diagnosticsRunning = true;
+
+              // Update button state
+              if (diagnosticsBtn) {
+                diagnosticsBtn.disabled = true;
+                diagnosticsBtn.textContent = "Running Diagnostics...";
+              }
+
+              // Show progress
+              showProgress();
+
+              // Prepare request body
+              const requestBody = {
+                api_key: apiKey || null,
+                include_ai_analysis: includeAI
+              };
+
+              console.log("📡 Making request to proxy endpoint...");
+              console.log("🔑 API key available:", includeAI);
+
+              // Make the API call to the proxy endpoint
+              const response = await fetch("http://127.0.0.1:8000/proxy/diagnostics", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestBody)
+              });
+
+              console.log("📥 Response status:", response.status);
+
+              if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+              }
+
+              const data = await response.json();
+              console.log("📊 Received data:", data);
+
+              // Display the results
+              displayResults(data);
+
+            } catch (error) {
+              console.error("💥 Diagnostics error:", error);
+
+              // Show error message
+              if (diagnosticsOutput) {
+                diagnosticsOutput.innerHTML = `
+                <div style="background: #ffebee; color: #c62828; padding: 15px; border-radius: 8px; border: 1px solid #f8bbd9; margin: 15px 0;">
+                    <strong>❌ Diagnostics Failed</strong><br>
+                    Error: ${error.message}<br><br>
+                    <strong>Troubleshooting:</strong><br>
+                    1. Make sure both backends are running<br>
+                    2. Check browser console (F12) for details<br>
+                    3. Verify proxy endpoint is accessible
+                </div>
+            `;
+                diagnosticsOutput.style.display = 'block';
+              } else {
+                alert("Error: " + error.message);
+              }
+            } finally {
+              diagnosticsRunning = false;
+
+              // Reset button
+              if (diagnosticsBtn) {
+                diagnosticsBtn.disabled = false;
+                diagnosticsBtn.textContent = "Run Full Diagnostics";
+              }
+            }
+          }
+
+          function showProgress() {
+            const diagnosticsOutput = document.getElementById('diagnosticsOut');
+            if (!diagnosticsOutput) return;
+
+            diagnosticsOutput.innerHTML = `
+        <div style="background: #e3f2fd; color: #1565c0; padding: 20px; border-radius: 8px; border: 1px solid #bbdefb; margin: 15px 0;">
+            <h3 style="margin: 0 0 15px 0;">🔍 Running Comprehensive Network Diagnostics</h3>
+            <div style="line-height: 1.8;">
+                <div>🌐 Testing Internet Connectivity...</div>
+                <div>📡 Testing DNS Resolution (4 domains)...</div>
+                <div>🏓 Testing Ping Connectivity (4 servers)...</div>
+                <div>⚡ Running Internet Speed Test...</div>
+                <div>🔍 Gathering Network Information...</div>
+                ${localStorage.getItem("gemini_api_key") ? '<div>🤖 Generating AI Analysis...</div>' : ''}
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.7); border-radius: 5px; font-size: 14px;">
+                ⏱️ This comprehensive test may take 30-90 seconds...
+            </div>
+        </div>
+    `;
+            diagnosticsOutput.style.display = 'block';
+          }
+
+          function displayResults(data) {
+            console.log("📋 Displaying results...");
+
+            const diagnosticsOutput = document.getElementById('diagnosticsOut');
+            const aiAnalysisDiv = document.getElementById('aiAnalysis');
+
+            if (!diagnosticsOutput) {
+              console.error("❌ diagnosticsOut element not found!");
+              alert("Error: Output element not found. Make sure you have a div with id='diagnosticsOut'");
+              return;
+            }
+
+            if (data.status === "error") {
+              diagnosticsOutput.innerHTML = `
+            <div style="background: #ffebee; color: #c62828; padding: 15px; border-radius: 8px; border: 1px solid #f8bbd9; margin: 15px 0;">
+                <strong>❌ Diagnostic Error:</strong><br>
+                ${data.message}<br>
+                ${data.code === "API_KEY_REQUIRED" ? '<br><small>💡 Add your Gemini API key in the chatbot section above for AI analysis</small>' : ''}
+            </div>
+        `;
+              diagnosticsOutput.style.display = 'block';
+              return;
+            }
+
+            const results = data.results;
+            const summary = results.summary;
+
+            // Get overall status styling
+            const statusStyles = {
+              "EXCELLENT": { bg: "#e8f5e8", color: "#2e7d32", icon: "🎉" },
+              "GOOD": { bg: "#fff3e0", color: "#f57c00", icon: "✅" },
+              "ISSUES": { bg: "#fff8e1", color: "#f9a825", icon: "⚠️" },
+              "CRITICAL": { bg: "#ffebee", color: "#c62828", icon: "🚨" }
+            };
+
+            const style = statusStyles[data.overall_status] || statusStyles["ISSUES"];
+
+            // Build results HTML
+            let html = `
+        <div style="background: ${style.bg}; color: ${style.color}; padding: 20px; border-radius: 12px; margin: 15px 0; border: 2px solid ${style.color};">
+            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                <span style="font-size: 32px;">${style.icon}</span>
+                <div>
+                    <h2 style="margin: 0; font-size: 24px;">Network Diagnostic Results</h2>
+                    <p style="margin: 5px 0 0 0; font-size: 16px; opacity: 0.9;">${data.message}</p>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.3); border-radius: 8px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; font-weight: bold;">✅ ${summary.passed}</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Passed</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; font-weight: bold;">⚠️ ${summary.warnings}</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Warnings</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; font-weight: bold;">❌ ${summary.failed}</div>
+                    <div style="font-size: 14px; opacity: 0.8;">Failed</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <h3 style="color: #333; margin-bottom: 15px;">📊 Detailed Test Results</h3>
+    `;
+
+            // Add individual test results
+            for (const [testName, testResult] of Object.entries(results.tests)) {
+              const statusIcon = getStatusIcon(testResult.status);
+              const testTitle = formatTestName(testName);
+              const bgColor = testResult.status === 'PASS' ? '#f1f8e9' :
+                testResult.status === 'WARNING' ? '#fff3e0' : '#ffebee';
+
+              html += `
+            <div style="margin: 10px 0; padding: 15px; border-radius: 8px; background: ${bgColor}; border: 1px solid #ddd;">
+                <div style="font-weight: bold; font-size: 16px; margin-bottom: 8px;">
+                    ${statusIcon} ${testTitle}: <span style="color: ${testResult.status === 'PASS' ? '#2e7d32' : testResult.status === 'WARNING' ? '#f57c00' : '#c62828'};">${testResult.status}</span>
+                </div>
+                <div style="font-size: 14px; color: #666; line-height: 1.4;">
+                    ${testResult.message}
+                </div>
+            </div>
+        `;
+            }
+
+            html += '</div>';
+
+            // Display results
+            diagnosticsOutput.innerHTML = html;
+            diagnosticsOutput.style.display = 'block';
+
+            // Display AI analysis if available
+            if (results.ai_analysis && results.ai_analysis.status === "success" && aiAnalysisDiv) {
+              aiAnalysisDiv.innerHTML = `
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; padding: 25px; margin-top: 25px;">
+                <h3 style="margin: 0 0 15px 0; color: white; font-size: 20px;">🤖 AI Analysis & Recommendations</h3>
+                <div style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 20px;">
+                    <div style="white-space: pre-wrap; line-height: 1.8; font-size: 15px;">
+                        ${results.ai_analysis.analysis}
+                    </div>
+                </div>
+            </div>
+        `;
+            }
+
+            console.log("✅ Results displayed successfully!");
+          }
+
+          // Helper functions
+          function getStatusIcon(status) {
+            switch (status) {
+              case "PASS": return "✅";
+              case "WARNING": return "⚠️";
+              case "FAIL": return "❌";
+              default: return "❓";
+            }
+          }
+
+          function formatTestName(testName) {
+            const nameMap = {
+              'internet_connectivity': 'Internet Connectivity',
+              'dns_resolution': 'DNS Resolution',
+              'ping_connectivity': 'Ping Connectivity',
+              'speed_test': 'Internet Speed Test',
+              'network_info': 'Network Information'
+            };
+            return nameMap[testName] || testName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+          }
+
+          console.log("✅ NetMate Diagnostics Integration Loaded!");
+        } finally {
+          diagnosticsRunning = false;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('runFullDiagnostics');
+        btn?.addEventListener('click', runComprehensiveDiagnostics);
+      });
+    })();
+  </script>
+
+
+</body>
+
+</html>
